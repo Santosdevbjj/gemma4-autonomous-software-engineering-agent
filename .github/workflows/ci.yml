@@ -30,6 +30,30 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
+      - name: Validate submission structure and size
+        run: |
+          python3 -c '
+          from pathlib import Path
+
+          sub = Path("submission")
+          required = [
+              "agent.yaml",
+              "eval_config.yaml",
+              "configs/sampling.yaml",
+              "prompts/system.md",
+              "prompts/code_analyzer.md",
+              "sub_agents/code_analyzer.yaml",
+              "skills/repo_navigation/SKILL.md",
+          ]
+          missing = [rel for rel in required if not (sub / rel).is_file()]
+          assert not missing, f"Missing required submission files: {missing}"
+
+          total_bytes = sum(p.stat().st_size for p in sub.rglob("*") if p.is_file())
+          limit_bytes = 3 * 1024**3
+          assert total_bytes < limit_bytes, f"Submission exceeds 3 GiB: {total_bytes} bytes"
+          print(f"Submission OK ({total_bytes} bytes)")
+          '
+
       - name: Run linter (Ruff)
         run: ruff check src tests
 

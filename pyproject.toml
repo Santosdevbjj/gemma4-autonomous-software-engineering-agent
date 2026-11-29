@@ -50,6 +50,7 @@ gemma4-agent = "gemma4_agent.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["gemma4_agent*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -58,7 +59,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 100
-target-version = "py314"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
